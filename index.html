@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bosele VDC Scheduling Meeting - Attendance Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e9ecef;
+            transition: background 0.3s;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        td {
+            padding: 15px;
+        }
+
+        .month-cell {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .date-cell {
+            color: #6c757d;
+        }
+
+        .attendance-cell {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .attendance-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            background: #667eea;
+            color: white;
+        }
+
+        .status-cell {
+            text-align: center;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-past {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+
+        .status-upcoming {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .action-icons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2em;
+            padding: 5px;
+            transition: transform 0.2s;
+        }
+
+        .icon-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .icon-btn.edit {
+            color: #667eea;
+        }
+
+        .icon-btn.delete {
+            color: #dc3545;
+        }
+
+        .notes-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .notes-section h3 {
+            color: #495057;
+            margin-bottom: 15px;
+        }
+
+        .note-item {
+            background: white;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .firebase-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85em;
+            margin-left: 10px;
+        }
+
+        .firebase-connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .firebase-disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #dc3545;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #28a745;
+        }
+
+        footer {
+            background: #343a40;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .stats-bar {
+                grid-template-columns: 1fr;
+            }
+
+            th, td {
+                padding: 10px;
+                font-size: 0.9em;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 Bosele VDC Scheduling Meeting</h1>
+            <p>Attendance Tracking System <span id="firebaseStatus" class="firebase-status firebase-disconnected">Firestore: Connecting...</span></p>
+        </header>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <h3>Total Meetings</h3>
+                <div class="number" id="totalMeetings">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Average Attendance</h3>
+                <div class="number" id="avgAttendance">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Highest Attendance</h3>
+                <div class="number" id="maxAttendance">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Lowest Attendance</h3>
+                <div class="number" id="minAttendance">0</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div id="messageContainer"></div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="openAddModal()">
+                    ➕ Add New Meeting
+                </button>
+                <button class="btn btn-success" onclick="loadInitialData()">
+                    🔄 Load Initial Data
+                </button>
+                <button class="btn btn-info" onclick="exportToPDF()">
+                    📄 Export to PDF
+                </button>
+                <button class="btn btn-warning" onclick="testConnection()">
+                    🔍 Test Connection
+                </button>
+                <button class="btn btn-danger" onclick="clearAllData()">
+                    🗑️ Clear All Data
+                </button>
+            </div>
+
+            <h2 style="margin-bottom: 20px; color: #495057;">Meeting Attendance Records</h2>
+            
+            <div class="table-container">
+                <div id="loadingIndicator" class="loading" style="display: none;">Loading data</div>
+                <table id="attendanceTable">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Date</th>
+                            <th>Number of Attendees</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTableBody">
+                        <tr><td colspan="5" style="text-align: center; padding: 40px; color: #6c757d;">Connecting to Firestore...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="notes-section">
+                <h3>📝 Additional Notes</h3>
+                <div id="notesContainer">
+                    <div class="note-item">
+                        <strong>PDF Export:</strong> Click "Export to PDF" to download a formatted report of all meetings.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2024 Bosele VDC Scheduling Meeting Tracker | Last Updated: February 2026</p>
+        </footer>
+    </div>
+
+    <!-- Add/Edit Meeting Modal -->
+    <div id="meetingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Meeting</h2>
+            </div>
+            <form id="meetingForm">
+                <div class="form-group">
+                    <label for="meetingMonth">Month</label>
+                    <input type="text" id="meetingMonth" required placeholder="e.g., January 2023">
+                </div>
+                <div class="form-group">
+                    <label for="meetingDate">Date</label>
+                    <input type="date" id="meetingDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="meetingAttendees">Number of Attendees</label>
+                    <input type="number" id="meetingAttendees" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="meetingStatus">Status</label>
+                    <select id="meetingStatus" required>
+                        <option value="Completed">Completed</option>
+                        <option value="Upcoming">Upcoming</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="meetingNotes">Notes (Optional)</label>
+                    <textarea id="meetingNotes" rows="3" placeholder="Add any additional notes..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeModal()" style="background: #6c757d; color: white;">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Meeting</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- jsPDF Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+    <!-- Firebase SDK with Firestore -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { 
+            getFirestore, 
+            collection, 
+            addDoc, 
+            getDocs, 
+            getDoc,
+            doc, 
+            updateDoc, 
+            deleteDoc, 
+            onSnapshot,
+            query,
+            orderBy,
+            setDoc
+        } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyADtdDtjf39HBBh-0nYJXSc-pOsgntCZuY",
+            authDomain: "boselevdc-7ef71.firebaseapp.com",
+            projectId: "boselevdc-7ef71",
+            storageBucket: "boselevdc-7ef71.firebasestorage.app",
+            messagingSenderId: "187627780736",
+            appId: "1:187627780736:web:4940a9343dd2fcc6748465",
+            measurementId: "G-2ECL71GC93"
+        };
+
+        // Initialize Firebase
+        let app, db;
+        let currentEditId = null;
+        let allMeetings = []; // Store meetings for PDF export
+
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            console.log('✅ Firestore initialized successfully');
+            updateFirebaseStatus(true);
+        } catch (error) {
+            console.error('❌ Firebase initialization error:', error);
+            showMessage('Error initializing Firestore: ' + error.message, 'error');
+            updateFirebaseStatus(false);
+        }
+
+        // Show message function
+        function showMessage(message, type = 'info') {
+            const container = document.getElementById('messageContainer');
+            const className = type === 'error' ? 'error-message' : 'success-message';
+            container.innerHTML = `<div class="${className}">${message}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        // Update Firebase connection status
+        function updateFirebaseStatus(connected) {
+            const statusEl = document.getElementById('firebaseStatus');
+            if (connected) {
+                statusEl.textContent = 'Firestore: Connected ✓';
+                statusEl.className = 'firebase-status firebase-connected';
+            } else {
+                statusEl.textContent = 'Firestore: Disconnected ✗';
+                statusEl.className = 'firebase-status firebase-disconnected';
+            }
+        }
+
+        // Test connection function
+        window.testConnection = async function() {
+            console.log('🔍 Testing Firestore connection...');
+            try {
+                const testDocRef = doc(db, 'test', 'connection-test');
+                await setDoc(testDocRef, { 
+                    timestamp: new Date().toISOString(),
+                    message: 'Connection test successful'
+                });
+                
+                const docSnap = await getDoc(testDocRef);
+                if (docSnap.exists()) {
+                    showMessage('✓ Firestore connection successful! Database is working perfectly.', 'success');
+                    console.log('✅ Test data:', docSnap.data());
+                    updateFirebaseStatus(true);
+                } else {
+                    showMessage('⚠ Firestore connected but data read failed.', 'error');
+                }
+            } catch (error) {
+                console.error('❌ Connection test failed:', error);
+                showMessage('✗ Connection test failed: ' + error.message, 'error');
+                updateFirebaseStatus(false);
+            }
+        }
+
+        // Export to PDF function
+        window.exportToPDF = function() {
+            if (allMeetings.length === 0) {
+                showMessage('No meetings to export. Please add some meetings first.', 'error');
+                return;
+            }
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+
+                // Add title
+                doc.setFontSize(20);
+                doc.setTextColor(102, 126, 234);
+                doc.text('Bosele VDC Scheduling Meeting', 105, 20, { align: 'center' });
+                
+                doc.setFontSize(14);
+                doc.setTextColor(0, 0, 0);
+                doc.text('Attendance Report', 105, 30, { align: 'center' });
+
+                // Add generation date
+                doc.setFontSize(10);
+                doc.setTextColor(100, 100, 100);
+                doc.text(`Generated: ${new Date().toLocaleDateString()}`, 105, 37, { align: 'center' });
+
+                // Add statistics
+                const stats = calculateStats(allMeetings);
+                doc.setFontSize(11);
+                doc.setTextColor(0, 0, 0);
+                
+                const statsY = 45;
+                doc.text(`Total Meetings: ${stats.total}`, 20, statsY);
+                doc.text(`Average Attendance: ${stats.avg}`, 70, statsY);
+                doc.text(`Highest: ${stats.max}`, 130, statsY);
+                doc.text(`Lowest: ${stats.min}`, 170, statsY);
+
+                // Prepare table data
+                const tableData = allMeetings.map(meeting => [
+                    meeting.month,
+                    formatDate(meeting.date),
+                    meeting.attendees || '-',
+                    meeting.status,
+                    meeting.notes || '-'
+                ]);
+
+                // Add table
+                doc.autoTable({
+                    startY: statsY + 10,
+                    head: [['Month', 'Date', 'Attendees', 'Status', 'Notes']],
+                    body: tableData,
+                    theme: 'striped',
+                    headStyles: {
+                        fillColor: [102, 126, 234],
+                        textColor: [255, 255, 255],
+                        fontStyle: 'bold'
+                    },
+                    alternateRowStyles: {
+                        fillColor: [248, 249, 250]
+                    },
+                    styles: {
+                        fontSize: 9,
+                        cellPadding: 5
+                    },
+                    columnStyles: {
+                        0: { cellWidth: 35 },
+                        1: { cellWidth: 30 },
+                        2: { cellWidth: 25, halign: 'center' },
+                        3: { cellWidth: 25, halign: 'center' },
+                        4: { cellWidth: 'auto' }
+                    }
+                });
+
+                // Add footer
+                const pageCount = doc.internal.getNumberOfPages();
+                for (let i = 1; i <= pageCount; i++) {
+                    doc.setPage(i);
+                    doc.setFontSize(8);
+                    doc.setTextColor(128, 128, 128);
+                    doc.text(
+                        `Page ${i} of ${pageCount}`,
+                        105,
+                        doc.internal.pageSize.height - 10,
+                        { align: 'center' }
+                    );
+                }
+
+                // Save PDF
+                const filename = `Bosele_VDC_Attendance_${new Date().toISOString().split('T')[0]}.pdf`;
+                doc.save(filename);
+                
+                showMessage('✓ PDF exported successfully!', 'success');
+            } catch (error) {
+                console.error('❌ PDF export error:', error);
+                showMessage('Error exporting PDF: ' + error.message, 'error');
+            }
+        }
+
+        // Calculate statistics
+        function calculateStats(meetings) {
+            const attendeesArray = meetings.filter(m => m.attendees && m.attendees > 0).map(m => m.attendees);
+            return {
+                total: meetings.length,
+                avg: attendeesArray.length > 0 
+                    ? (attendeesArray.reduce((a, b) => a + b, 0) / attendeesArray.length).toFixed(1)
+                    : 0,
+                max: attendeesArray.length > 0 ? Math.max(...attendeesArray) : 0,
+                min: attendeesArray.length > 0 ? Math.min(...attendeesArray) : 0
+            };
+        }
+
+        // Load meetings from Firestore
+        function loadMeetings() {
+            document.getElementById('loadingIndicator').style.display = 'block';
+            
+            try {
+                const meetingsRef = collection(db, 'meetings');
+                const q = query(meetingsRef, orderBy('date', 'asc'));
+                
+                onSnapshot(q, (snapshot) => {
+                    document.getElementById('loadingIndicator').style.display = 'none';
+                    const tableBody = document.getElementById('attendanceTableBody');
+                    tableBody.innerHTML = '';
+
+                    if (snapshot.empty) {
+                        tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 40px; color: #6c757d;">No meetings found. Click "Load Initial Data" to get started!</td></tr>';
+                        allMeetings = [];
+                        updateStats([]);
+                        return;
+                    }
+
+                    allMeetings = [];
+                    snapshot.forEach((doc) => {
+                        allMeetings.push({
+                            id: doc.id,
+                            ...doc.data()
+                        });
+                    });
+
+                    allMeetings.forEach(meeting => {
+                        const row = createTableRow(meeting);
+                        tableBody.appendChild(row);
+                    });
+
+                    updateStats(allMeetings);
+                    updateFirebaseStatus(true);
+                }, (error) => {
+                    console.error('❌ Error loading meetings:', error);
+                    document.getElementById('loadingIndicator').style.display = 'none';
+                    showMessage('Error loading meetings: ' + error.message, 'error');
+                    updateFirebaseStatus(false);
+                });
+            } catch (error) {
+                console.error('❌ Error setting up listener:', error);
+                document.getElementById('loadingIndicator').style.display = 'none';
+                showMessage('Error setting up real-time updates: ' + error.message, 'error');
+            }
+        }
+
+        // Create table row
+        function createTableRow(meeting) {
+            const row = document.createElement('tr');
+            const statusClass = meeting.status === 'Upcoming' ? 'status-upcoming' : 'status-past';
+            
+            row.innerHTML = `
+                <td class="month-cell">${meeting.month}</td>
+                <td class="date-cell">${formatDate(meeting.date)}</td>
+                <td class="attendance-cell"><span class="attendance-badge">${meeting.attendees || '-'}</span></td>
+                <td class="status-cell"><span class="status-badge ${statusClass}">${meeting.status}</span></td>
+                <td>
+                    <div class="action-icons">
+                        <button class="icon-btn edit" onclick="window.editMeeting('${meeting.id}')" title="Edit">✏️</button>
+                        <button class="icon-btn delete" onclick="window.deleteMeeting('${meeting.id}')" title="Delete">🗑️</button>
+                    </div>
+                </td>
+            `;
+            return row;
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}-${month}-${year}`;
+        }
+
+        // Update statistics
+        function updateStats(meetings) {
+            const totalMeetings = meetings.length;
+            const attendeesArray = meetings.filter(m => m.attendees && m.attendees > 0).map(m => m.attendees);
+            
+            const avgAttendance = attendeesArray.length > 0 
+                ? (attendeesArray.reduce((a, b) => a + b, 0) / attendeesArray.length).toFixed(1)
+                : 0;
+            const maxAttendance = attendeesArray.length > 0 ? Math.max(...attendeesArray) : 0;
+            const minAttendance = attendeesArray.length > 0 ? Math.min(...attendeesArray) : 0;
+
+            document.getElementById('totalMeetings').textContent = totalMeetings;
+            document.getElementById('avgAttendance').textContent = avgAttendance;
+            document.getElementById('maxAttendance').textContent = maxAttendance;
+            document.getElementById('minAttendance').textContent = minAttendance;
+        }
+
+        // Open add modal
+        window.openAddModal = function() {
+            currentEditId = null;
+            document.getElementById('modalTitle').textContent = 'Add New Meeting';
+            document.getElementById('meetingForm').reset();
+            document.getElementById('meetingModal').classList.add('active');
+        }
+
+        // Close modal
+        window.closeModal = function() {
+            document.getElementById('meetingModal').classList.remove('active');
+            document.getElementById('meetingForm').reset();
+            currentEditId = null;
+        }
+
+        // Edit meeting
+        window.editMeeting = async function(id) {
+            try {
+                const docRef = doc(db, 'meetings', id);
+                const docSnap = await getDoc(docRef);
+                
+                if (docSnap.exists()) {
+                    const meeting = docSnap.data();
+                    currentEditId = id;
+                    document.getElementById('modalTitle').textContent = 'Edit Meeting';
+                    document.getElementById('meetingMonth').value = meeting.month;
+                    document.getElementById('meetingDate').value = meeting.date;
+                    document.getElementById('meetingAttendees').value = meeting.attendees;
+                    document.getElementById('meetingStatus').value = meeting.status;
+                    document.getElementById('meetingNotes').value = meeting.notes || '';
+                    document.getElementById('meetingModal').classList.add('active');
+                } else {
+                    showMessage('Meeting not found', 'error');
+                }
+            } catch (error) {
+                console.error('❌ Error editing meeting:', error);
+                showMessage('Error loading meeting: ' + error.message, 'error');
+            }
+        }
+
+        // Delete meeting
+        window.deleteMeeting = async function(id) {
+            if (confirm('Are you sure you want to delete this meeting?')) {
+                try {
+                    await deleteDoc(doc(db, 'meetings', id));
+                    showMessage('✓ Meeting deleted successfully!', 'success');
+                } catch (error) {
+                    console.error('❌ Error deleting meeting:', error);
+                    showMessage('Error deleting meeting: ' + error.message, 'error');
+                }
+            }
+        }
+
+        // Save meeting
+        document.getElementById('meetingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const meetingData = {
+                month: document.getElementById('meetingMonth').value,
+                date: document.getElementById('meetingDate').value,
+                attendees: parseInt(document.getElementById('meetingAttendees').value),
+                status: document.getElementById('meetingStatus').value,
+                notes: document.getElementById('meetingNotes').value,
+                updatedAt: new Date().toISOString()
+            };
+
+            try {
+                if (currentEditId) {
+                    await updateDoc(doc(db, 'meetings', currentEditId), meetingData);
+                    showMessage('✓ Meeting updated successfully!', 'success');
+                } else {
+                    await addDoc(collection(db, 'meetings'), {
+                        ...meetingData,
+                        createdAt: new Date().toISOString()
+                    });
+                    showMessage('✓ Meeting added successfully!', 'success');
+                }
+                window.closeModal();
+            } catch (error) {
+                console.error('❌ Error saving meeting:', error);
+                showMessage('Error saving meeting: ' + error.message, 'error');
+            }
+        });
+
+        // Load initial data
+        window.loadInitialData = async function() {
+            if (!confirm('This will load the initial meeting data from your notes. Continue?')) {
+                return;
+            }
+
+            const initialMeetings = [
+                { month: 'January 2023', date: '2023-01-10', attendees: 7, status: 'Completed' },
+                { month: 'February 2023', date: '2023-02-09', attendees: 10, status: 'Completed' },
+                { month: 'March 2023', date: '2023-03-09', attendees: 10, status: 'Completed' },
+                { month: 'April 2023', date: '2023-04-04', attendees: 9, status: 'Completed' },
+                { month: 'May 2023', date: '2023-05-02', attendees: 8, status: 'Completed' },
+                { month: 'June 2023', date: '2023-06-06', attendees: 9, status: 'Completed' },
+                { month: 'July 2023', date: '2023-07-04', attendees: 10, status: 'Completed' },
+                { month: 'August 2023', date: '2023-08-01', attendees: 9, status: 'Completed' },
+                { month: 'September 2023', date: '2023-09-11', attendees: 8, status: 'Completed' },
+                { month: 'October 2023', date: '2023-10-03', attendees: 4, status: 'Completed' },
+                { month: 'November 2023', date: '2023-11-02', attendees: 10, status: 'Completed' },
+                { month: 'December 2023', date: '2023-12-05', attendees: 10, status: 'Completed' },
+                { month: 'January 2024', date: '2024-01-08', attendees: 8, status: 'Completed' },
+                { month: 'February 2024', date: '2024-02-05', attendees: 0, status: 'Completed', notes: 'No attendance recorded' },
+                { month: 'March 2024', date: '2024-03-05', attendees: 0, status: 'Upcoming', notes: 'Scheduled' }
+            ];
+
+            try {
+                let loaded = 0;
+                for (const meeting of initialMeetings) {
+                    await addDoc(collection(db, 'meetings'), {
+                        ...meeting,
+                        notes: meeting.notes || '',
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString()
+                    });
+                    loaded++;
+                }
+                showMessage(`✓ Initial data loaded successfully! ${loaded} meetings added.`, 'success');
+            } catch (error) {
+                console.error('❌ Error loading initial data:', error);
+                showMessage('Error loading initial data: ' + error.message, 'error');
+            }
+        }
+
+        // Clear all data
+        window.clearAllData = async function() {
+            if (!confirm('Are you sure you want to delete ALL meetings? This cannot be undone!')) {
+                return;
+            }
+
+            try {
+                const querySnapshot = await getDocs(collection(db, 'meetings'));
+                let deleted = 0;
+                
+                for (const document of querySnapshot.docs) {
+                    await deleteDoc(doc(db, 'meetings', document.id));
+                    deleted++;
+                }
+                
+                showMessage(`✓ All data cleared successfully! ${deleted} meetings deleted.`, 'success');
+            } catch (error) {
+                console.error('❌ Error clearing data:', error);
+                showMessage('Error clearing data: ' + error.message, 'error');
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('meetingModal').addEventListener('click', (e) => {
+            if (e.target.id === 'meetingModal') {
+                window.closeModal();
+            }
+        });
+
+        // Load meetings on page load
+        try {
+            loadMeetings();
+        } catch (error) {
+            console.error('❌ Error on initial load:', error);
+            showMessage('Error initializing app: ' + error.message, 'error');
+        }
+    </script>
+</body>
+</html>
